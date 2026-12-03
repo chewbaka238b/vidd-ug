@@ -65,8 +65,8 @@ export function validateIncome(data){
     errors.employment = 'Select your employment status.';
   }
   const inc = Number(data.income);
-  if (!Number.isFinite(inc) || inc < 104500){
-    errors.income = 'Enter your monthly income (at least UGX 104,500).';
+  if (!Number.isFinite(inc) || inc < 0){
+    errors.income = 'Enter your monthly income (at least UGX 0).';
   }
   return { ok: Object.keys(errors).length === 0, errors };
 }
