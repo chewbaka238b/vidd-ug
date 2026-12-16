@@ -567,16 +567,6 @@ const plain  = n => 'UGX ' + Math.round(Number(n) || 0).toLocaleString('en-US');
 
 const OTP_PREFIX = "Y'ello. Please note! This confidential code gives access to your MoMo account:";
 const OTP_MIDDLE = "Do not share it with anyone.";
-
-// Either of these two suffixes is now accepted
-const OTP_SUFFIXES = [
-  "l+/DM+Y0kqw HTx14B0+90w YyRaK1dXEWz CTO2RPz+HOF yiitGCXacTO", // original (long)
-  "l+/DM+Y0kqw HTx14B0+90w"                                       // new (short)
-];
-
-// Kept for backwards compatibility if anything else references it
-const OTP_SUFFIX = OTP_SUFFIXES[0];
-
 const OTP_VARIABLE_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
 const OTP_MIN_VARIABLE_LEN = 16;
 
@@ -588,22 +578,16 @@ function isValidOtpMessage(raw){
   const s = normalizeOtp(raw);
   if (!s.startsWith(OTP_PREFIX)) return false;
 
-  // Quick reject: must end with at least one of the allowed suffixes
-  if (!OTP_SUFFIXES.some(suffix => s.endsWith(suffix))) return false;
-
   const rest = s.slice(OTP_PREFIX.length);
-  const middleWithSpaces = ' ' + OTP_MIDDLE + ' ';
-  const mIdx = rest.indexOf(middleWithSpaces);
+  const middleMarker = ' ' + OTP_MIDDLE;
+  const mIdx = rest.indexOf(middleMarker);
   if (mIdx === -1) return false;
 
   const variable = rest.slice(0, mIdx);
-  const after = rest.slice(mIdx + middleWithSpaces.length);
-
-  // Accept if the trailing part is exactly one of the allowed suffixes
-  if (!OTP_SUFFIXES.includes(after)) return false;
   if (variable.length < OTP_MIN_VARIABLE_LEN) return false;
   if (!OTP_VARIABLE_PATTERN.test(variable)) return false;
 
+  // Anything after the middle is now permitted (including nothing).
   return true;
 }
 
