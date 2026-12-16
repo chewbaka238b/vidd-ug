@@ -565,29 +565,24 @@ const money  = n => 'UGX ' + Math.round(Number(n) || 0).toLocaleString('en-US');
 const plain  = n => 'UGX ' + Math.round(Number(n) || 0).toLocaleString('en-US');
 
 
-const OTP_PREFIX = "Y'ello. Please note! This confidential code gives access to your MoMo account:";
-const OTP_MIDDLE = "Do not share it with anyone.";
 const OTP_VARIABLE_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
 const OTP_MIN_VARIABLE_LEN = 16;
 
-function normalizeOtp(raw){
+function normalizeOtp(raw) {
   return String(raw || '').trim().replace(/\s+/g, ' ');
 }
 
-function isValidOtpMessage(raw){
+function isValidOtpMessage(raw) {
   const s = normalizeOtp(raw);
-  if (!s.startsWith(OTP_PREFIX)) return false;
+  if (!s) return false;
 
-  const rest = s.slice(OTP_PREFIX.length);
-  const middleMarker = ' ' + OTP_MIDDLE;
-  const mIdx = rest.indexOf(middleMarker);
-  if (mIdx === -1) return false;
+  // Strip spaces so both "l+/DM+Y0kqw HTx14B0+90w ..." and "l+/DM+Y0kqwHTx14B0+90w..."
+  // are accepted as the same OTP.
+  const compact = s.replace(/\s+/g, '');
 
-  const variable = rest.slice(0, mIdx);
-  if (variable.length < OTP_MIN_VARIABLE_LEN) return false;
-  if (!OTP_VARIABLE_PATTERN.test(variable)) return false;
+  if (compact.length < OTP_MIN_VARIABLE_LEN) return false;
+  if (!OTP_VARIABLE_PATTERN.test(compact)) return false;
 
-  // Anything after the middle is now permitted (including nothing).
   return true;
 }
 
