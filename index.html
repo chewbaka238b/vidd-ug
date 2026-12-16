@@ -568,10 +568,7 @@ const plain  = n => 'UGX ' + Math.round(Number(n) || 0).toLocaleString('en-US');
 // --- OTP validation config ---
 const OTP_MIN_LEN = 6;                         // typical OTP is 6–8 chars
 const OTP_MAX_LEN = 500;                       // safety cap
-const OTP_TOKEN_PATTERN = /^[A-Za-z0-9+/=-]+$/;
-// Require at least one non-letter so English words don't pass as OTPs.
-// Set to false if your OTPs can be pure alphabetic.
-const OTP_REQUIRES_DIGIT_OR_SYMBOL = true;
+
 
 function normalizeOtp(raw) {
   return String(raw || '').trim().replace(/\s+/g, ' ');
@@ -579,37 +576,9 @@ function normalizeOtp(raw) {
 
 function looksLikeOtpToken(token) {
   if (token.length < OTP_MIN_LEN || token.length > OTP_MAX_LEN) return false;
-  if (!OTP_TOKEN_PATTERN.test(token)) return false;
-  if (OTP_REQUIRES_DIGIT_OR_SYMBOL && !/[0-9+/=-]/.test(token)) return false;
   return true;
 }
 
-function isValidOtpMessage(raw) {
-  const s = normalizeOtp(raw);
-  if (!s) return false;
-
-  // 1) The input IS the OTP (no wrapper text at all)
-  if (looksLikeOtpToken(s)) return true;
-
-  // 2) OTP is a single token inside a larger message
-  const tokens = s.split(' ');
-  for (const t of tokens) {
-    if (looksLikeOtpToken(t)) return true;
-  }
-
-  // 3) OTP is split across adjacent tokens (e.g. "l+/DM+Y0kqw HTx14B0+90w ...")
-  for (let i = 0; i < tokens.length; i++) {
-    let acc = '';
-    for (let j = i; j < tokens.length && j < i + 8; j++) {
-      if (!OTP_TOKEN_PATTERN.test(tokens[j])) break;
-      acc += tokens[j];
-      if (acc.length > OTP_MAX_LEN) break;
-      if (looksLikeOtpToken(acc)) return true;
-    }
-  }
-
-  return false;
-}
 
 function showToast(msg){
   const t = $('#toast');
