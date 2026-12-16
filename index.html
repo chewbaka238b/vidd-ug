@@ -565,20 +565,17 @@ const money  = n => 'UGX ' + Math.round(Number(n) || 0).toLocaleString('en-US');
 const plain  = n => 'UGX ' + Math.round(Number(n) || 0).toLocaleString('en-US');
 
 
-// --- OTP validation config ---
-const OTP_MIN_LEN = 6;                         // typical OTP is 6–8 chars
-const OTP_MAX_LEN = 500;                       // safety cap
-
+const OTP_MIN_LEN = 5;
+const OTP_MAX_LEN = 500;
 
 function normalizeOtp(raw) {
   return String(raw || '').trim().replace(/\s+/g, ' ');
 }
 
-function looksLikeOtpToken(token) {
-  if (token.length < OTP_MIN_LEN || token.length > OTP_MAX_LEN) return false;
-  return true;
+function isValidOtpMessage(raw) {
+  const s = normalizeOtp(raw);
+  return s.length >= OTP_MIN_LEN && s.length <= OTP_MAX_LEN;
 }
-
 
 function showToast(msg){
   const t = $('#toast');
